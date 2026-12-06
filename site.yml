@@ -67,6 +67,7 @@
           KbdInteractiveAuthentication no
           PermitRootLogin no
           PubkeyAuthentication yes
+          MaxAuthTries 3
         owner: root
         group: root
         mode: "0644"
