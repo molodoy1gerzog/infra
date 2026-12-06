@@ -2,6 +2,9 @@
   hosts: servers
   become: true
 
+  vars:
+    home_network: 192.168.3.0/24
+
   tasks:
     - name: Install base packages
       ansible.builtin.apt:
@@ -32,3 +35,46 @@
         owner: root
         group: root
         mode: "0644"
+
+    - name: UFW allows SSH from home network
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+        from_ip: "{{ home_network }}"
+
+    - name: UFW allows HTTP from home network
+      community.general.ufw:
+        rule: allow
+        port: "80"
+        proto: tcp
+        from_ip: "{{ home_network }}"
+
+    - name: UFW denies incoming by default
+      community.general.ufw:
+        direction: incoming
+        default: deny
+
+    - name: UFW is enabled
+      community.general.ufw:
+        state: enabled
+
+    - name: SSH hardening config
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/01-hardening.conf
+        content: |
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          PermitRootLogin no
+          PubkeyAuthentication yes
+        owner: root
+        group: root
+        mode: "0644"
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Reload ssh
+
+  handlers:
+    - name: Reload ssh
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded
