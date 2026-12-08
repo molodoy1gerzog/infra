@@ -1,0 +1,29 @@
+- name: Install base packages
+  ansible.builtin.apt:
+    name:
+      - htop
+      - tree
+      - curl
+      - git
+      - ncdu
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Backups directory exists and is private
+  ansible.builtin.file:
+    path: /opt/cbr-rates/backups
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Message of the day
+  ansible.builtin.copy:
+    dest: /etc/motd
+    content: |
+      devops-srv: управляется Ansible (репозиторий infra).
+      Ручные изменения могут быть перезаписаны.
+    owner: root
+    group: root
+    mode: "0644"
