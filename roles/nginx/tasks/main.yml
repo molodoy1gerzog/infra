@@ -1,0 +1,38 @@
+- name: nginx is installed
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Default nginx site is disabled
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify:
+    - Test nginx config
+    - Reload nginx
+
+- name: cbr-rates site config
+  ansible.builtin.template:
+    src: cbr-rates.conf.j2
+    dest: /etc/nginx/sites-available/cbr-rates
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Test nginx config
+    - Reload nginx
+
+- name: cbr-rates site is enabled
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/cbr-rates
+    dest: /etc/nginx/sites-enabled/cbr-rates
+    state: link
+  notify:
+    - Test nginx config
+    - Reload nginx
+
+- name: nginx is running and starts on boot
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

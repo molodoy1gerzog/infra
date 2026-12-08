@@ -1,0 +1,7 @@
+- name: Test nginx config
+  ansible.builtin.command: nginx -t
+
+- name: Reload nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
